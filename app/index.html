@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F6F4EE">
+<meta name="description" content="Личный журнал привычек и целей с локальным хранением.">
+<title>OpenTracker</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/app-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch.png">
+<script>
+try {
+  const mode = localStorage.getItem('opentracker:theme:' + new URL('./', document.baseURI).pathname);
+  const dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+} catch {}
+</script>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">К содержимому</a>
+<header class="bar">
+  <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>OpenTracker</div>
+  <nav aria-label="Разделы">
+    <a href="#today" data-route="today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-14 5 2 2 4-4"/></svg><span>Сегодня</span></a>
+    <a href="#calendar" data-route="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Календарь</span></a>
+    <a href="#goals" data-route="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>Цели</span></a>
+  </nav>
+  <a class="settings-link" href="#settings" data-route="settings" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></a>
+</header>
+<main id="main" tabindex="-1">
+  <p id="storage-error" role="alert" hidden></p>
+  <p id="notice" role="status" aria-atomic="true"></p>
+  <section id="today" aria-labelledby="today-title">
+    <div class="today-layout">
+      <div class="today-heading">
+        <h1 id="today-title" tabindex="-1"><span id="today-date">Сегодня</span><span id="today-year" class="muted"></span></h1>
+      </div>
+      <div class="summary" id="today-progress-region" role="group" aria-label="Прогресс дня">
+        <div class="summary-copy">
+          <div id="today-score" class="score" aria-hidden="true"><strong id="score-done">0</strong><i></i><span id="score-total">0</span></div>
+          <p id="today-progress" aria-hidden="true">Выполнено</p>
+        </div>
+        <div id="today-segments" aria-hidden="true"></div>
+      </div>
+      <div class="week-view" aria-label="Дни этой недели"><div id="week-days" class="week-days"></div></div>
+      <div class="habits-view">
+        <div class="group-head"><h2>Привычки</h2><button type="button" class="add-habit" aria-label="Добавить привычку" data-edit-habit=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Добавить</span></button></div>
+        <div id="today-list" class="check-list"></div>
+        <details id="habit-manager"><summary>Изменить список</summary><div id="habit-list"></div></details>
+      </div>
+    </div>
+  </section>
+  <section id="calendar" aria-labelledby="calendar-title" hidden>
+    <div class="section-head"><h1 id="calendar-title" tabindex="-1">Календарь</h1></div>
+    <div class="calendar-layout">
+      <div class="panel">
+        <div class="month-head"><button type="button" id="prev-month" class="icon secondary" aria-label="Предыдущий месяц">‹</button><h2 id="month-title" aria-live="polite"></h2><button type="button" id="next-month" class="icon secondary" aria-label="Следующий месяц">›</button></div>
+        <div class="calendar-grid weekdays" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+        <div id="calendar-days" class="calendar-grid" aria-label="Дни месяца"></div>
+      </div>
+      <div class="panel">
+        <h2>За месяц</h2>
+        <dl id="month-stats" class="stats"></dl>
+      </div>
+      <div class="panel wide check-list"><h2 id="selected-date"></h2><div id="calendar-list"></div></div>
+    </div>
+  </section>
+  <section id="goals" aria-labelledby="goals-title" hidden>
+    <div class="section-head"><h1 id="goals-title" tabindex="-1">Цели</h1><button type="button" data-edit-goal="">Добавить цель</button></div>
+    <div id="goal-list" class="goal-list"></div>
+  </section>
+  <section id="settings" aria-labelledby="settings-title" hidden>
+    <div class="section-head"><h1 id="settings-title" tabindex="-1">Настройки</h1></div>
+    <div class="panel settings">
+      <h2>Оформление</h2>
+      <label for="theme">Тема</label>
+      <select id="theme"><option value="system">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select>
+    </div>
+    <div class="panel settings">
+      <h2>Резервная копия</h2>
+      <p>Данные хранятся в этом браузере. Скачайте копию перед очисткой данных сайта или сменой устройства.</p>
+      <div class="actions"><button type="button" id="export">Экспорт JSON</button><button type="button" class="secondary" id="import">Импорт JSON</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
+    </div>
+    <div class="panel settings">
+      <h2>Установка</h2>
+      <p id="offline-status" role="status">Проверяем доступность офлайн.</p>
+      <p>На Android откройте меню Chrome и выберите «Установить приложение» или «Добавить на главный экран». На iPhone в Safari нажмите «Поделиться» и выберите «На экран „Домой“».</p>
+    </div>
+  </section>
+</main>
+<dialog id="habit-dialog" aria-labelledby="habit-heading">
+  <form id="habit-form">
+    <h2 id="habit-heading">Привычка</h2>
+    <label for="habit-name">Название</label><input id="habit-name" name="name" maxlength="100" required autofocus>
+    <fieldset><legend>Дни недели</legend><div id="weekday-options"></div></fieldset>
+    <p id="schedule-note" class="muted" hidden>Изменения расписания начнут действовать завтра. Сегодняшние и прошлые отметки сохранятся.</p>
+    <p class="form-error" role="alert" hidden></p>
+    <div class="actions"><button type="submit">Сохранить привычку</button><button type="button" class="secondary" data-close>Отмена</button></div>
+  </form>
+</dialog>
+<dialog id="goal-dialog" aria-labelledby="goal-heading">
+  <form id="goal-form">
+    <h2 id="goal-heading">Цель</h2>
+    <label for="goal-name">Название</label><input id="goal-name" name="name" maxlength="100" required autofocus>
+    <div class="fields">
+      <div><label for="goal-target">Целевое значение</label><input id="goal-target" name="target" type="number" min="0" max="1000000000" step="any" required></div>
+      <div><label for="goal-current">Текущее значение</label><input id="goal-current" name="current" type="number" min="0" max="1000000000" step="any" value="0" required></div>
+      <div><label for="goal-unit">Единица</label><input id="goal-unit" name="unit" maxlength="30"></div>
+      <div><label for="goal-deadline">Срок</label><input id="goal-deadline" name="deadline" type="date" min="1900-01-01" max="9999-12-31"></div>
+    </div>
+    <label for="goal-step">Следующий шаг</label><input id="goal-step" name="nextStep" maxlength="240">
+    <p class="form-error" role="alert" hidden></p>
+    <div class="actions"><button type="submit">Сохранить цель</button><button type="button" class="secondary" data-close>Отмена</button></div>
+  </form>
+</dialog>
+<dialog id="archive-dialog" aria-labelledby="archive-heading">
+  <h2 id="archive-heading">Архивировать привычку?</h2><p id="archive-name"></p>
+  <p>Привычка исчезнет из расписания завтра. Отметки останутся в календаре.</p>
+  <p class="form-error" role="alert" hidden></p>
+  <div class="actions"><button type="button" class="secondary" data-close autofocus>Отмена</button><button type="button" id="archive-confirm">Архивировать</button></div>
+</dialog>
+<dialog id="import-dialog" aria-labelledby="import-heading">
+  <h2 id="import-heading">Восстановить резервную копию?</h2><p id="import-summary"></p>
+  <p>Импорт заменит все привычки, цели и отметки в этом браузере. Чтобы сохранить текущие данные, сначала экспортируйте их.</p>
+  <p class="form-error" role="alert" hidden></p>
+  <div class="actions"><button type="button" class="secondary" data-close autofocus>Отмена</button><button type="button" id="import-confirm">Заменить данные</button></div>
+</dialog>
+<noscript>Для работы OpenTracker нужен JavaScript.</noscript>
+</body>
+</html>

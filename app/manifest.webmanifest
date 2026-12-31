@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "OpenTracker",
+  "short_name": "OpenTracker",
+  "lang": "ru",
+  "description": "Личный журнал привычек и целей.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#F6F4EE",
+  "background_color": "#F6F4EE",
+  "icons": [
+    {
+      "src": "icons/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
